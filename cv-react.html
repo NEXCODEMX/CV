@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Text Shutter Animation</title>
+
+<style>
+    body {
+        margin: 0;
+        height: 200vh; /* para scroll */
+        background: #f2f2f2;
+        font-family: "Helvetica Neue", sans-serif;
+    }
+
+    .container {
+        position: relative;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .text {
+        font-size: 120px;
+        font-weight: 900;
+        display: flex;
+        gap: 5px;
+        overflow: hidden;
+    }
+
+    .char {
+        display: inline-block;
+        transform: translateY(100%);
+        opacity: 0;
+        will-change: transform;
+    }
+
+    /* efecto tipo "siempre en movimiento" */
+    .char.animate {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="text" id="text">
+        LET'S TALK
+    </div>
+</div>
+
+<script>
+const text = document.getElementById("text");
+const content = text.innerText;
+
+text.innerHTML = "";
+
+// dividir en letras
+[...content].forEach((char, i) => {
+    const span = document.createElement("span");
+    span.classList.add("char");
+    span.innerText = char;
+    text.appendChild(span);
+});
+
+// detectar scroll (tipo Framer)
+const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            animateText();
+        }
+    });
+}, { threshold: 0.5 });
+
+observer.observe(text);
+
+function animateText() {
+    const chars = document.querySelectorAll(".char");
+
+    chars.forEach((char, i) => {
+        setTimeout(() => {
+            char.style.transition = "transform 0.6s ease, opacity 0.6s ease";
+            char.style.transform = "translateY(0)";
+            char.style.opacity = "1";
+
+            // movimiento constante después del reveal
+            setTimeout(() => {
+                char.classList.add("animate");
+            }, 600);
+
+        }, i * 80); // ← stagger (clave del efecto Framer)
+    });
+}
+</script>
+
+</body>
+</html>
